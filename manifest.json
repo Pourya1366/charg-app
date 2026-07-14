@@ -1,0 +1,18 @@
+{
+  "name": "دفتر شارژ ساختمان",
+  "short_name": "دفتر شارژ",
+  "description": "مدیریت و محاسبه خودکار شارژ ماهانه، آب، گاز و صندوق ساختمان",
+  "start_url": "./index.html",
+  "id": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F3EB",
+  "theme_color": "#1B2A41",
+  "lang": "fa",
+  "dir": "rtl",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

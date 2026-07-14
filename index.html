@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1B2A41">
+<title>دفتر شارژ ساختمان</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{
+  font-family:'Vazirmatn';
+  src:local('Vazirmatn');
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Vazirmatn','Tahoma',sans-serif;
+  background:#F6F3EB;
+  color:#1B2A41;
+  padding-bottom:48px;
+}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 0;}
+
+/* Header */
+header{
+  background:#1B2A41;
+  color:#F6F3EB;
+  padding:22px 16px 54px;
+  position:relative;
+  overflow:hidden;
+}
+header::after{
+  content:"";
+  position:absolute;
+  left:-40px; top:-40px;
+  width:160px; height:160px;
+  border-radius:50%;
+  background:#C1652F;
+  opacity:.18;
+}
+header h1{
+  margin:0; font-size:20px; font-weight:700; letter-spacing:.2px;
+}
+header p{
+  margin:4px 0 0; font-size:12.5px; opacity:.75;
+}
+.month-scroller{
+  display:flex; gap:8px; overflow-x:auto;
+  margin:-38px 14px 0; padding:10px; 
+  background:#FFFFFF; border-radius:16px;
+  box-shadow:0 8px 24px rgba(27,42,65,.15);
+  position:relative; z-index:2;
+  scrollbar-width:none;
+}
+.month-scroller::-webkit-scrollbar{display:none;}
+.month-chip{
+  flex:0 0 auto;
+  padding:9px 14px;
+  border-radius:10px;
+  font-size:13px;
+  font-weight:600;
+  color:#1B2A41;
+  background:#F1EEE4;
+  cursor:pointer;
+  white-space:nowrap;
+  border:1.5px solid transparent;
+}
+.month-chip.active{
+  background:#1B2A41; color:#F6F3EB;
+}
+.month-chip.hasdebt::after{
+  content:"•"; color:#C1652F; margin-right:4px; font-weight:900;
+}
+
+.wrap{margin-top:14px;}
+
+/* Cards */
+.card{
+  background:#FFFFFF;
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:14px;
+  box-shadow:0 2px 10px rgba(27,42,65,.06);
+}
+.card h2{
+  font-size:14.5px; margin:0 0 12px; font-weight:700;
+  display:flex; align-items:center; gap:6px;
+}
+.card h2 .tag{
+  font-size:10px; font-weight:600; color:#8A8578;
+  background:#F1EEE4; padding:2px 8px; border-radius:20px;
+}
+
+.mode-toggle{
+  display:flex; align-items:center; gap:6px; margin-bottom:10px; flex-wrap:wrap;
+}
+.mode-toggle-label{font-size:11px; color:#6b6558; font-weight:700;}
+.mode-chip{
+  border:1.5px solid #E4DFD1; background:#F9F7F1; color:#6b6558;
+  border-radius:20px; padding:5px 12px; font-size:11px; font-weight:700;
+  font-family:inherit; cursor:pointer;
+}
+.mode-chip.active{
+  background:#1B2A41; border-color:#1B2A41; color:#F6F3EB;
+}
+.bills-grid{
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;
+}
+.bill-box{
+  background:#F9F7F1; border-radius:12px; padding:10px 8px;
+}
+.bill-box .label{font-size:10.5px; color:#6b6558; margin-bottom:6px; font-weight:600;}
+.bill-box input{
+  width:100%; border:1px solid #E4DFD1; border-radius:8px;
+  padding:6px 6px; font-size:12px; margin-bottom:6px;
+  font-family:inherit; text-align:center; background:#fff;
+}
+.bill-box .price{
+  font-size:10.5px; color:#2F6F6B; font-weight:700; text-align:center;
+}
+.diff-box{
+  margin-top:6px; padding-top:6px; border-top:1px dashed #E4DFD1;
+}
+.diff-row{
+  display:flex; justify-content:space-between; font-size:9.5px; color:#6b6558; margin-bottom:2px;
+}
+.diff-row span:last-child{font-weight:700;}
+.diff-box.diff-green .diff-row span:last-child{color:#2F6F6B;}
+.diff-box.diff-yellow .diff-row span:last-child{color:#B8860B;}
+.diff-box.diff-red .diff-row span:last-child{color:#B33F3F;}
+
+.scroll-hint{
+  display:flex; align-items:center; gap:6px;
+  font-size:11px; color:#C1652F; font-weight:700;
+  margin-bottom:8px; background:#FBEFE6; padding:6px 10px; border-radius:8px;
+}
+.bulk-charge-row{
+  display:flex; gap:8px; margin-bottom:12px;
+}
+.bulk-charge-row input{
+  flex:1; border:1px solid #E4DFD1; border-radius:10px;
+  padding:9px 10px; font-size:12.5px; text-align:center; font-family:inherit;
+}
+.bulk-charge-row button{
+  flex:1.3; border:none; border-radius:10px; background:#1B2A41; color:#F6F3EB;
+  font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; padding:9px;
+}
+.units-scroll{
+  overflow-x:auto; margin:0 -16px; padding:0 16px 6px;
+  scrollbar-width:thin; scrollbar-color:#C1652F #F1EEE4;
+}
+.units-scroll::-webkit-scrollbar{height:7px;}
+.units-scroll::-webkit-scrollbar-thumb{background:#C1652F; border-radius:6px;}
+.units-scroll::-webkit-scrollbar-track{background:#F1EEE4;}
+table{border-collapse:collapse; width:100%; min-width:1520px; font-size:11.5px;}
+th,td{padding:6px 5px; text-align:center; white-space:nowrap;}
+thead th{
+  background:#1B2A41; color:#F6F3EB; font-weight:600; font-size:10.5px;
+  position:sticky; top:0;
+}
+thead th:first-child{border-radius:8px 0 0 0;}
+thead th:last-child{border-radius:0 8px 0 0;}
+tbody tr:nth-child(even){background:#F9F7F1;}
+tbody td.unit-name{font-weight:700; text-align:right; padding-right:10px;}
+th.unit-name-col, td.unit-name{
+  position:sticky; right:0; z-index:1;
+  background:#FFFFFF; box-shadow:2px 0 4px rgba(27,42,65,.08);
+}
+thead th.unit-name-col{background:#1B2A41; z-index:3;}
+tbody tr:nth-child(even) td.unit-name{background:#F9F7F1;}
+tbody td.north{color:#2F6F6B;}
+tbody td.south{color:#C1652F;}
+td input{
+  width:82px; border:1px solid #E4DFD1; border-radius:6px;
+  padding:4px 3px; font-size:11.5px; text-align:center; font-family:inherit;
+}
+td.calc{font-weight:700; color:#1B2A41;}
+td.debt-pos{color:#B33F3F; font-weight:700;}
+td.debt-zero{color:#2F6F6B; font-weight:700;}
+tfoot td{font-weight:800; background:#F1EEE4; border-top:2px solid #1B2A41;}
+
+/* Fund card */
+.fund-row{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:8px 0; border-bottom:1px dashed #E4DFD1; font-size:13px;
+}
+.fund-row:last-of-type{border-bottom:none;}
+.fund-row .exp-name{flex:1; font-size:12.5px; color:#4a4638;}
+.fund-row input[type=text]{
+  border:none; background:transparent; font-size:12.5px; color:#4a4638;
+  width:130px; font-family:inherit;
+}
+.fund-row input.num-input{
+  width:100px; border:1px solid #E4DFD1; border-radius:8px;
+  padding:5px 6px; font-size:12px; text-align:center; font-family:inherit;
+}
+.fund-total{
+  margin-top:12px; background:#1B2A41; color:#F6F3EB;
+  border-radius:14px; padding:16px; text-align:center;
+  position:relative; overflow:hidden;
+}
+.fund-total::before{
+  content:"موجودی فعلی صندوق";
+  display:block; font-size:11px; opacity:.7; margin-bottom:6px; font-weight:600;
+}
+.fund-total .num{
+  font-size:26px; font-weight:800; letter-spacing:.5px;
+}
+.fund-total .num.neg{color:#ff9a8b;}
+.fund-total .unit{font-size:11px; opacity:.6; margin-top:2px;}
+
+.help{
+  font-size:11.5px; color:#8A8578; line-height:1.9; background:#F9F7F1;
+  border-radius:12px; padding:12px 14px;
+}
+.footer-actions{
+  display:flex; gap:10px; margin-top:4px;
+}
+.btn{
+  flex:1; padding:11px; border-radius:12px; border:none;
+  font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+}
+.btn.reset{background:#F1EEE4; color:#B33F3F;}
+.btn.export{background:#1B2A41; color:#F6F3EB;}
+.btn.print{background:#2F6F6B; color:#F6F3EB;}
+.btn.excel{background:#1E7B34; color:#F6F3EB;}
+
+@media print{
+  *{box-shadow:none !important;}
+  html,body{width:100%; background:#fff; padding:0; margin:0; font-size:8px;}
+  .wrap{max-width:100%; padding:0; margin-top:0;}
+  header{display:none;}
+  .month-scroller{display:none !important;}
+  #printTitle{
+    display:block !important; font-weight:800; font-size:13px; color:#000;
+    margin-bottom:4px; text-align:center; border-bottom:1.5px solid #000; padding-bottom:3px;
+  }
+  .scroll-hint, .help, .footer-actions, #addMiscBtn, button[data-rm], .bulk-charge-row, .mode-toggle{display:none !important;}
+  .card{border:1px solid #999; border-radius:0; margin-bottom:4px; padding:5px; break-inside:avoid;}
+  .card h2{font-size:9px; margin:0 0 4px;}
+  .card h2 .tag{display:none;}
+  .bills-grid{gap:3px;}
+  .bill-box{padding:4px 3px;}
+  .bill-box .label{font-size:7px; margin-bottom:2px;}
+  .bill-box input{font-size:7px; padding:1px; margin-bottom:2px; border:1px solid #999;}
+  .bill-box .price{font-size:7px;}
+  .diff-box{margin-top:2px; padding-top:2px;}
+  .diff-row{font-size:6px; margin-bottom:1px;}
+  .units-scroll{overflow-x:visible; margin:0; padding:0;}
+  table{min-width:0 !important; width:100%; table-layout:fixed; font-size:6.3px;}
+  th:first-child, td:first-child{width:11%;}
+  th:not(:first-child), td:not(:first-child){width:5.93%;}
+  th,td{padding:1.5px 1px; white-space:normal; word-break:break-word; line-height:1.15;}
+  thead th{font-size:6px; padding:2px 1px;}
+  td input, .fund-row input{
+    border:none; background:none; padding:0; width:auto; min-width:0;
+    color:#000; font-weight:700; -webkit-appearance:none; font-size:6.3px;
+  }
+  th.unit-name-col, td.unit-name{position:static;}
+  .fund-row{padding:2px 0; font-size:7px;}
+  .fund-row input{font-size:7px;}
+  .fund-total{padding:6px; border:1.5px solid #000; background:#fff; color:#000;}
+  .fund-total::before{color:#000; font-size:8px;}
+  .fund-total .num{font-size:16px;}
+  @page{size:A4 landscape; margin:6mm;}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+<div id="printTitle" style="display:none;"></div>
+
+<header>
+  <h1>دفتر شارژ ساختمان <span style="font-size:11px; font-weight:600; opacity:.6; background:rgba(246,243,235,.15); padding:2px 8px; border-radius:20px; margin-right:6px;">ورژن ۵</span></h1>
+  <p>مدیریت آب، گاز و شارژ ماهانه ۲۰ واحد</p>
+</header>
+
+<div class="month-scroller" id="monthScroller"></div>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2>قبض‌های این ماه <span class="tag">ورودی</span></h2>
+    <div class="mode-toggle">
+      <span class="mode-toggle-label">روش اختلاف آب:</span>
+      <button type="button" class="mode-chip" id="modeFundBtn">پرداخت از صندوق</button>
+      <button type="button" class="mode-chip" id="modeSplitBtn">تقسیم بین واحدها</button>
+    </div>
+    <div class="bills-grid">
+      <div class="bill-box">
+        <div class="label">آب شمالی</div>
+        <input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" id="wnAmount" placeholder="مبلغ (تومان)">
+        <input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" id="wnVolume" placeholder="حجم (m³)">
+        <div class="price" id="wnPrice">۰ تومان/m³</div>
+        <div class="diff-box" id="wnDiffBox">
+          <div class="diff-row"><span>مصرف واحدها:</span><span id="wnConsumption">۰</span></div>
+          <div class="diff-row"><span>اختلاف:</span><span id="wnDiffVol">۰ m³</span></div>
+          <div class="diff-row"><span>مبلغ اختلاف:</span><span id="wnDiffAmt">۰</span></div>
+        </div>
+      </div>
+      <div class="bill-box">
+        <div class="label">آب جنوبی</div>
+        <input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" id="wsAmount" placeholder="مبلغ (تومان)">
+        <input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" id="wsVolume" placeholder="حجم (m³)">
+        <div class="price" id="wsPrice">۰ تومان/m³</div>
+        <div class="diff-box" id="wsDiffBox">
+          <div class="diff-row"><span>مصرف واحدها:</span><span id="wsConsumption">۰</span></div>
+          <div class="diff-row"><span>اختلاف:</span><span id="wsDiffVol">۰ m³</span></div>
+          <div class="diff-row"><span>مبلغ اختلاف:</span><span id="wsDiffAmt">۰</span></div>
+        </div>
+      </div>
+      <div class="bill-box">
+        <div class="label">گاز مشترک</div>
+        <input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" id="gasAmount" placeholder="مبلغ (تومان)">
+        <div class="price" id="gasPrice">۰ نفر</div>
+        <div class="price" id="gasPerPerson">۰ ت/نفر</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>جدول واحدها <span class="tag">شارژ، آب، بدهی</span></h2>
+    <div class="bulk-charge-row">
+      <input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" id="bulkChargeInput" placeholder="مبلغ شارژ مصوب">
+      <button type="button" id="bulkChargeBtn">اعمال به همه واحدهای این ماه</button>
+    </div>
+    <div class="scroll-hint">➜ برای دیدن ستون‌های بیشتر، جدول را به چپ بکشید</div>
+    <div class="units-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th class="unit-name-col">واحد</th><th>نفرات</th><th>شارژ ثابت</th>
+            <th>کنتور قبلی</th><th>کنتور فعلی</th>
+            <th>سهم آب</th><th>سهم گاز</th>
+            <th>بدهی شارژ قبل</th><th>بدهی آب/گاز قبل</th>
+            <th>قابل‌پرداخت شارژ</th><th>قابل‌پرداخت آب/گاز</th>
+            <th>پرداخت شارژ</th><th>پرداخت آب/گاز</th>
+            <th>مانده شارژ</th><th>مانده آب/گاز</th><th>کل بدهی</th>
+          </tr>
+        </thead>
+        <tbody id="unitsBody"></tbody>
+        <tfoot>
+          <tr id="totalsRow"></tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>وضعیت صندوق ساختمان <span class="tag">خودکار</span></h2>
+    <div class="fund-row" id="prevFundRow">
+      <span class="exp-name">مانده قبلی صندوق</span>
+      <span id="prevFund" style="font-weight:700;">۰</span>
+    </div>
+    <div class="fund-row"><span class="exp-name">هزینه سرویس آسانسور</span><input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" id="exp0" value="0"></div>
+    <div class="fund-row"><span class="exp-name">بیمه ساختمان</span><input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" id="exp1" value="0"></div>
+    <div class="fund-row"><span class="exp-name">هزینه نظافت</span><input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" id="exp2" value="0"></div>
+    <div class="fund-row"><span class="exp-name">برق سه‌فاز (مشترکات)</span><input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" id="exp3" value="0"></div>
+    <div class="fund-row" id="diffNorthRow"><span class="exp-name" id="diffNorthLabel">اختلاف آب شمالی <span class="tag" style="font-size:9px;">خودکار</span></span><span id="diffNorthDisplay" style="font-weight:700;">۰</span></div>
+    <div class="fund-row" id="diffSouthRow"><span class="exp-name" id="diffSouthLabel">اختلاف آب جنوبی <span class="tag" style="font-size:9px;">خودکار</span></span><span id="diffSouthDisplay" style="font-weight:700;">۰</span></div>
+    <div id="miscExpenses"></div>
+    <button type="button" id="addMiscBtn" style="width:100%;margin-top:6px;padding:9px;border:1.5px dashed #C1652F;background:#FBEFE6;color:#C1652F;border-radius:10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">+ افزودن هزینه متفرقه</button>
+    <div class="fund-row" style="margin-top:6px;">
+      <span class="exp-name">جمع دریافتی واقعی شارژ این ماه</span>
+      <span id="collectedThisMonth" style="font-weight:700;">۰</span>
+    </div>
+    <div class="fund-row">
+      <span class="exp-name">کل بدهی معوق ساختمان (شارژ+آب/گاز)</span>
+      <span id="totalOutstandingDebt" style="font-weight:700; color:#B33F3F;">۰</span>
+    </div>
+    <div class="fund-total">
+      <div class="num" id="fundNow">۰</div>
+      <div class="unit">تومان</div>
+    </div>
+  </div>
+
+  <div class="help">
+    راهنما: شماره کنتور فعلی هر واحد را ثبت کنید؛ تعداد نفرات ساکن هر واحد را وارد کنید (واحد خالی = ۰). مبلغ قبض گاز را در بالا وارد کنید. برای تعیین یا تغییر شارژ ثابت مصوب، لازم نیست هر واحد را دستی وارد کنید — عدد را در بالای جدول واحدها وارد و «اعمال به همه واحدها» را بزنید؛ این مبلغ به ماه‌های بعد هم خودکار منتقل می‌شود تا وقتی دوباره تغییرش بدید. جدول واحدها، پرداخت شارژ ثابت (که وارد صندوق می‌شود) را از پرداخت آب و گاز (که کاملاً جدا و بی‌ربط به صندوق است) تفکیک می‌کند. بدهی هر واحد هم به همین ترتیب در دو ستون جدا (بدهی شارژ / بدهی آب‌وگاز) به ماه بعد منتقل می‌شود. موجودی صندوق فقط از مبلغ واقعاً پرداخت‌شده‌ی شارژ ثابت (نه مبلغ فاکتورشده) تغذیه و هزینه‌های ساختمان از آن کسر می‌شود. فقط در «فروردین» چون ماه اول است، مانده اولیه صندوق و همچنین بدهی شارژ قبلی هر واحد (اگر از قبل بدهکار بوده) را باید خودتان دستی وارد کنید.
+  </div>
+
+  <div class="footer-actions">
+    <button class="btn print" id="printBtn">پرینت این ماه</button>
+    <button class="btn excel" id="excelBtn">خروجی اکسل</button>
+  </div>
+  <div class="footer-actions" style="margin-top:8px;">
+    <button class="btn export" id="shareBtn">اشتراک‌گذاری بکاپ</button>
+    <button class="btn reset" id="importBtn" style="color:#1B2A41;">بازیابی از فایل</button>
+  </div>
+  <div class="footer-actions" style="margin-top:8px;">
+    <button class="btn export" id="exportBtn">دانلود بکاپ (JSON)</button>
+    <button class="btn reset" id="resetBtn">پاک‌کردن این ماه</button>
+  </div>
+  <input type="file" id="importFile" accept="application/json" style="display:none;">
+</div>
+
+<script>
+const MONTHS = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+const SIDES = ["N","S","S","N","N","S","S","N","N","S","S","N","N","S","S","N","N","S","S","N"];
+const STORAGE_KEY = "building_charge_data_v1";
+
+function defaultUnit(i){
+  return {
+    name: "واحد " + (i+1) + " (" + (SIDES[i]==="N"?"شمالی":"جنوبی") + ")",
+    side: SIDES[i],
+    people: 0,
+    fixedCharge: 200000,
+    prevMeter: 0,
+    currMeter: 0,
+    paidCharge: 0,
+    paidUtility: 0,
+    meterCarried: false,
+    fixedChargeCarried: false
+  };
+}
+function defaultMonth(){
+  return {
+    wnAmount:0, wnVolume:0,
+    wsAmount:0, wsVolume:0,
+    gasAmount:0,
+    expenses:[0,0,0,0],
+    miscExpenses: [],
+    waterDiffMode: 'fund',
+    units: Array.from({length:20}, (_,i)=>defaultUnit(i))
+  };
+}
+function migrateData(parsed){
+  if(typeof parsed.initialFundBalance === 'undefined') parsed.initialFundBalance = 0;
+  if(!Array.isArray(parsed.initialChargeDebts)) parsed.initialChargeDebts = Array.from({length:20},()=>0);
+  (parsed.months||[]).forEach(m=>{
+    if(!m.miscExpenses) m.miscExpenses = [];
+    if(!m.waterDiffMode) m.waterDiffMode = 'fund';
+    (m.units||[]).forEach(u=>{
+      if(typeof u.paidCharge === 'undefined'){
+        u.paidCharge = u.paid || 0;
+        u.paidUtility = 0;
+        delete u.paid;
+      }
+      // Safety net for upgrades: fixedChargeCarried has no value-based guard (unlike meterCarried),
+      // so any pre-existing saved unit must be marked as already-finalized here — otherwise the new
+      // auto-carry feature could silently overwrite fixedCharge values a returning user already set.
+      if(typeof u.fixedChargeCarried === 'undefined') u.fixedChargeCarried = true;
+      if(typeof u.meterCarried === 'undefined') u.meterCarried = false;
+    });
+  });
+  return parsed;
+}
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      return migrateData(JSON.parse(raw));
+    }
+  }catch(e){}
+  return { initialFundBalance:0, initialChargeDebts: Array.from({length:20},()=>0), months: Array.from({length:12}, defaultMonth) };
+}
+function saveData(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
+}
+
+let data = loadData();
+let currentMonth = 0;
+
+function normalizeDigits(str){
+  if(str===undefined || str===null) return '';
+  const fa = '۰۱۲۳۴۵۶۷۸۹', ar = '٠١٢٣٤٥٦٧٨٩';
+  let out = '';
+  for(const ch of String(str)){
+    let idx = fa.indexOf(ch);
+    if(idx>-1){ out += idx; continue; }
+    idx = ar.indexOf(ch);
+    if(idx>-1){ out += idx; continue; }
+    if(ch>='0' && ch<='9') out += ch;
+  }
+  return out;
+}
+function numVal(el){
+  return Number(normalizeDigits(el.value)) || 0;
+}
+
+function fmt(n){
+  n = Math.round(n||0);
+  return n.toLocaleString('fa-IR');
+}
+
+function computeMonth(idx){
+  const m = data.months[idx];
+  const wnPrice = m.wnVolume ? m.wnAmount/m.wnVolume : 0;
+  const wsPrice = m.wsVolume ? m.wsAmount/m.wsVolume : 0;
+  const totalPeople = m.units.reduce((s,u)=>s+Number(u.people||0),0);
+  const gasPerPerson = totalPeople ? m.gasAmount/totalPeople : 0;
+
+  let prevChargeDebts = new Array(20).fill(0);
+  let prevUtilityDebts = new Array(20).fill(0);
+  if(idx>0){
+    const prevCalc = computeMonth(idx-1);
+    prevChargeDebts = prevCalc.rows.map(r=>r.newChargeDebt);
+    prevUtilityDebts = prevCalc.rows.map(r=>r.newUtilityDebt);
+  } else {
+    prevChargeDebts = (data.initialChargeDebts||[]).map(v=>Number(v)||0);
+  }
+
+  const mode = m.waterDiffMode || 'fund';
+  const consumptions = m.units.map(u => Math.max(0, Number(u.currMeter||0) - Number(u.prevMeter||0)));
+  const wnConsumption = m.units.reduce((s,u,i)=> s + (u.side==='N' ? consumptions[i] : 0), 0);
+  const wsConsumption = m.units.reduce((s,u,i)=> s + (u.side==='S' ? consumptions[i] : 0), 0);
+
+  const rows = m.units.map((u,i)=>{
+    const consumption = consumptions[i];
+    let waterShare = 0;
+    if(mode === 'split'){
+      if(u.side==="N" && wnConsumption) waterShare = (consumption/wnConsumption) * m.wnAmount;
+      if(u.side==="S" && wsConsumption) waterShare = (consumption/wsConsumption) * m.wsAmount;
+    } else {
+      if(u.side==="N" && m.wnVolume) waterShare = (consumption/m.wnVolume) * m.wnAmount;
+      if(u.side==="S" && m.wsVolume) waterShare = (consumption/m.wsVolume) * m.wsAmount;
+    }
+    const gasShare = totalPeople ? Number(u.people||0) * gasPerPerson : 0;
+    const prevChargeDebt = prevChargeDebts[i] || 0;
+    const prevUtilityDebt = prevUtilityDebts[i] || 0;
+    const chargeDue = Number(u.fixedCharge||0) + prevChargeDebt;
+    const utilityDue = waterShare + gasShare + prevUtilityDebt;
+    const newChargeDebt = chargeDue - Number(u.paidCharge||0);
+    const newUtilityDebt = utilityDue - Number(u.paidUtility||0);
+    const totalDebt = newChargeDebt + newUtilityDebt;
+    return { consumption, waterShare, gasShare, prevChargeDebt, prevUtilityDebt, chargeDue, utilityDue, newChargeDebt, newUtilityDebt, totalDebt };
+  });
+
+  const sums = rows.reduce((s,r)=>{
+    s.water+=r.waterShare; s.gas+=r.gasShare;
+    s.prevChargeDebt+=r.prevChargeDebt; s.prevUtilityDebt+=r.prevUtilityDebt;
+    s.chargeDue+=r.chargeDue; s.utilityDue+=r.utilityDue;
+    s.newChargeDebt+=r.newChargeDebt; s.newUtilityDebt+=r.newUtilityDebt;
+    s.totalDebt+=r.totalDebt;
+    return s;
+  }, {water:0,gas:0,prevChargeDebt:0,prevUtilityDebt:0,chargeDue:0,utilityDue:0,newChargeDebt:0,newUtilityDebt:0,totalDebt:0});
+  sums.fixedTotal = m.units.reduce((s,u)=>s+Number(u.fixedCharge||0),0);
+  sums.paidChargeTotal = m.units.reduce((s,u)=>s+Number(u.paidCharge||0),0);
+  sums.paidUtilityTotal = m.units.reduce((s,u)=>s+Number(u.paidUtility||0),0);
+
+  // Water discrepancy: billed volume vs sum of unit consumption on each side (always shown for diagnostics).
+  // In 'fund' mode the gap is paid/absorbed by the shared fund; in 'split' mode it's already
+  // folded into each unit's share above, so it must NOT also be charged to the fund.
+  const wnDiffVolume = m.wnVolume ? (m.wnVolume - wnConsumption) : 0;
+  const wsDiffVolume = m.wsVolume ? (m.wsVolume - wsConsumption) : 0;
+  const wnDiffAmount = wnDiffVolume * wnPrice;
+  const wsDiffAmount = wsDiffVolume * wsPrice;
+  // Negative diff (units' recorded consumption exceeds billed volume) almost always means
+  // a meter data-entry mistake, not money owed back to residents — never let it add cash to the fund.
+  const wnDiffFundImpact = (mode === 'fund') ? Math.max(0, wnDiffAmount) : 0;
+  const wsDiffFundImpact = (mode === 'fund') ? Math.max(0, wsDiffAmount) : 0;
+
+  let prevFund = 0;
+  if(idx===0){
+    prevFund = Number(data.initialFundBalance||0);
+  } else {
+    prevFund = computeMonth(idx-1).fundNow;
+  }
+  const miscTotal = (m.miscExpenses||[]).reduce((a,x)=>a+Number(x.amount||0),0);
+  const expTotal = m.expenses.reduce((a,b)=>a+Number(b||0),0) + miscTotal + wnDiffFundImpact + wsDiffFundImpact;
+  const collected = sums.paidChargeTotal;
+  const fundNow = prevFund + collected - expTotal;
+
+  return { wnPrice, wsPrice, totalPeople, gasPerPerson, rows, sums, prevFund, collected, expTotal, fundNow, mode,
+    wnConsumption, wsConsumption, wnDiffVolume, wsDiffVolume, wnDiffAmount, wsDiffAmount, wnDiffFundImpact, wsDiffFundImpact };
+}
+
+function carryMeterReadings(idx){
+  if(idx <= 0) return;
+  const cur = data.months[idx];
+  const prevM = data.months[idx-1];
+  if(!cur || !prevM) return;
+  let changed = false;
+  cur.units.forEach((u,i)=>{
+    const prevUnit = prevM.units[i];
+    if(!u.meterCarried && (!u.prevMeter || u.prevMeter === 0) && prevUnit && prevUnit.currMeter){
+      u.prevMeter = prevUnit.currMeter;
+      u.meterCarried = true;
+      changed = true;
+    }
+  });
+  if(changed) saveData();
+}
+
+function carryFixedCharges(idx){
+  if(idx <= 0) return;
+  const cur = data.months[idx];
+  const prevM = data.months[idx-1];
+  if(!cur || !prevM) return;
+  let changed = false;
+  cur.units.forEach((u,i)=>{
+    const prevUnit = prevM.units[i];
+    if(!u.fixedChargeCarried && prevUnit){
+      u.fixedCharge = prevUnit.fixedCharge;
+      u.fixedChargeCarried = true;
+      changed = true;
+    }
+  });
+  if(changed) saveData();
+}
+
+function renderMonthScroller(){
+  const el = document.getElementById('monthScroller');
+  el.innerHTML = '';
+  MONTHS.forEach((name, i)=>{
+    const chip = document.createElement('div');
+    chip.className = 'month-chip' + (i===currentMonth ? ' active':'');
+    chip.textContent = name;
+    chip.onclick = ()=>{ currentMonth = i; renderAll(); };
+    el.appendChild(chip);
+  });
+}
+
+function diffColorClass(diffVolume, billVolume){
+  if(diffVolume < 0) return 'diff-red';
+  if(!billVolume || diffVolume === 0) return 'diff-green';
+  const pct = diffVolume / billVolume;
+  if(pct <= 0.05) return 'diff-yellow';
+  return 'diff-red';
+}
+
+function renderWaterDiff(calc){
+  const m = data.months[currentMonth];
+  calc = calc || computeMonth(currentMonth);
+  document.getElementById('wnConsumption').textContent = calc.wnConsumption.toLocaleString('fa-IR') + ' m³';
+  document.getElementById('wnDiffVol').textContent = fmt(calc.wnDiffVolume) + ' m³';
+  document.getElementById('wnDiffAmt').textContent = fmt(calc.wnDiffAmount) + (calc.wnDiffAmount < 0 ? ' ⚠ خطای احتمالی کنتور' : '');
+  document.getElementById('wnDiffBox').className = 'diff-box ' + diffColorClass(calc.wnDiffVolume, m.wnVolume);
+
+  document.getElementById('wsConsumption').textContent = calc.wsConsumption.toLocaleString('fa-IR') + ' m³';
+  document.getElementById('wsDiffVol').textContent = fmt(calc.wsDiffVolume) + ' m³';
+  document.getElementById('wsDiffAmt').textContent = fmt(calc.wsDiffAmount) + (calc.wsDiffAmount < 0 ? ' ⚠ خطای احتمالی کنتور' : '');
+  document.getElementById('wsDiffBox').className = 'diff-box ' + diffColorClass(calc.wsDiffVolume, m.wsVolume);
+}
+
+function renderBills(){
+  const m = data.months[currentMonth];
+  document.getElementById('wnAmount').value = m.wnAmount || '';
+  document.getElementById('wnVolume').value = m.wnVolume || '';
+  document.getElementById('wsAmount').value = m.wsAmount || '';
+  document.getElementById('wsVolume').value = m.wsVolume || '';
+  document.getElementById('gasAmount').value = m.gasAmount || '';
+  const mode = m.waterDiffMode || 'fund';
+  document.getElementById('modeFundBtn').className = 'mode-chip' + (mode==='fund' ? ' active' : '');
+  document.getElementById('modeSplitBtn').className = 'mode-chip' + (mode==='split' ? ' active' : '');
+  renderWaterDiff();
+}
+
+function renderTable(){
+  const calc = computeMonth(currentMonth);
+  const m = data.months[currentMonth];
+  document.getElementById('wnPrice').textContent = fmt(calc.wnPrice) + ' ت/m³';
+  document.getElementById('wsPrice').textContent = fmt(calc.wsPrice) + ' ت/m³';
+  document.getElementById('gasPrice').textContent = calc.totalPeople + ' نفر';
+  document.getElementById('gasPerPerson').textContent = fmt(calc.gasPerPerson) + ' ت/نفر';
+  renderWaterDiff(calc);
+
+  const body = document.getElementById('unitsBody');
+  body.innerHTML = '';
+  m.units.forEach((u, i)=>{
+    const r = calc.rows[i];
+    const tr = document.createElement('tr');
+    const chargeDebtCell = (currentMonth===0)
+      ? `<td><input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" data-i="${i}" data-f="__initialChargeDebt" value="${(data.initialChargeDebts&&data.initialChargeDebts[i])||0}"></td>`
+      : `<td class="${r.prevChargeDebt>0?'debt-pos':'debt-zero'}">${fmt(r.prevChargeDebt)}</td>`;
+    tr.innerHTML = `
+      <td class="unit-name ${u.side==='N'?'north':'south'}">${u.name}</td>
+      <td><input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" data-i="${i}" data-f="people" value="${u.people}"></td>
+      <td><input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" data-i="${i}" data-f="fixedCharge" value="${u.fixedCharge}"></td>
+      <td><input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" data-i="${i}" data-f="prevMeter" value="${u.prevMeter}"></td>
+      <td><input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" data-i="${i}" data-f="currMeter" value="${u.currMeter}"></td>
+      <td class="calc">${fmt(r.waterShare)}</td>
+      <td class="calc">${fmt(r.gasShare)}</td>
+      ${chargeDebtCell}
+      <td class="${r.prevUtilityDebt>0?'debt-pos':'debt-zero'}">${fmt(r.prevUtilityDebt)}</td>
+      <td class="calc">${fmt(r.chargeDue)}</td>
+      <td class="calc">${fmt(r.utilityDue)}</td>
+      <td><input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" data-i="${i}" data-f="paidCharge" value="${u.paidCharge}"></td>
+      <td><input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" data-i="${i}" data-f="paidUtility" value="${u.paidUtility}"></td>
+      <td class="${r.newChargeDebt>0?'debt-pos':'debt-zero'}">${fmt(r.newChargeDebt)}</td>
+      <td class="${r.newUtilityDebt>0?'debt-pos':'debt-zero'}">${fmt(r.newUtilityDebt)}</td>
+      <td class="${r.totalDebt>0?'debt-pos':'debt-zero'}" style="font-weight:800;">${fmt(r.totalDebt)}</td>
+    `;
+    body.appendChild(tr);
+  });
+
+  document.querySelectorAll('#unitsBody input').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const i = e.target.dataset.i, f = e.target.dataset.f;
+      const selStart = e.target.selectionStart, selEnd = e.target.selectionEnd;
+      if(f === '__initialChargeDebt'){
+        if(!Array.isArray(data.initialChargeDebts)) data.initialChargeDebts = Array.from({length:20},()=>0);
+        data.initialChargeDebts[i] = numVal(e.target);
+      } else {
+        data.months[currentMonth].units[i][f] = numVal(e.target);
+        if(f === 'prevMeter') data.months[currentMonth].units[i].meterCarried = true;
+        if(f === 'fixedCharge') data.months[currentMonth].units[i].fixedChargeCarried = true;
+      }
+      saveData();
+      renderTable();
+      renderFund();
+      renderMonthScroller();
+      const again = document.querySelector(`#unitsBody input[data-i="${i}"][data-f="${f}"]`);
+      if(again){
+        skipAutoSelect = true;
+        again.focus();
+        try{ again.setSelectionRange(selStart, selEnd); }catch(e){}
+      }
+    });
+  });
+
+  const t = document.getElementById('totalsRow');
+  t.innerHTML = `
+    <td class="unit-name">جمع کل</td><td>${calc.totalPeople}</td><td>${fmt(calc.sums.fixedTotal)}</td>
+    <td></td><td></td>
+    <td>${fmt(calc.sums.water)}</td><td>${fmt(calc.sums.gas)}</td>
+    <td>${fmt(calc.sums.prevChargeDebt)}</td><td>${fmt(calc.sums.prevUtilityDebt)}</td>
+    <td>${fmt(calc.sums.chargeDue)}</td><td>${fmt(calc.sums.utilityDue)}</td>
+    <td>${fmt(calc.sums.paidChargeTotal)}</td><td>${fmt(calc.sums.paidUtilityTotal)}</td>
+    <td>${fmt(calc.sums.newChargeDebt)}</td><td>${fmt(calc.sums.newUtilityDebt)}</td>
+    <td>${fmt(calc.sums.totalDebt)}</td>
+  `;
+}
+
+function renderFund(){
+  const calc = computeMonth(currentMonth);
+  const m = data.months[currentMonth];
+  const prevRow = document.getElementById('prevFundRow');
+  if(currentMonth===0){
+    prevRow.innerHTML = `
+      <span class="exp-name">مانده اولیه صندوق (دستی)</span>
+      <input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" id="initialFundInput" value="${data.initialFundBalance||0}">
+    `;
+    document.getElementById('initialFundInput').addEventListener('input', e=>{
+      const selStart = e.target.selectionStart, selEnd = e.target.selectionEnd;
+      data.initialFundBalance = numVal(e.target);
+      saveData();
+      renderFund();
+      const again = document.getElementById('initialFundInput');
+      if(again){
+        skipAutoSelect = true;
+        again.focus();
+        try{ again.setSelectionRange(selStart, selEnd); }catch(e){}
+      }
+    });
+  } else {
+    prevRow.innerHTML = `
+      <span class="exp-name">مانده قبلی صندوق</span>
+      <span id="prevFund" style="font-weight:700;">${fmt(calc.prevFund)}</span>
+    `;
+  }
+
+  document.getElementById('collectedThisMonth').textContent = fmt(calc.collected);
+  document.getElementById('diffNorthDisplay').textContent = fmt(calc.wnDiffFundImpact) + (calc.wnDiffAmount < 0 ? ' ⚠' : '');
+  document.getElementById('diffSouthDisplay').textContent = fmt(calc.wsDiffFundImpact) + (calc.wsDiffAmount < 0 ? ' ⚠' : '');
+  document.getElementById('diffNorthDisplay').style.color = calc.wnDiffAmount < 0 ? '#B33F3F' : '';
+  document.getElementById('diffSouthDisplay').style.color = calc.wsDiffAmount < 0 ? '#B33F3F' : '';
+  document.getElementById('totalOutstandingDebt').textContent = fmt(calc.sums.totalDebt);
+  for(let k=0;k<4;k++){
+    document.getElementById('exp'+k).value = m.expenses[k] || 0;
+  }
+
+  const miscEl = document.getElementById('miscExpenses');
+  miscEl.innerHTML = '';
+  (m.miscExpenses||[]).forEach((item, i)=>{
+    const row = document.createElement('div');
+    row.className = 'fund-row';
+    row.innerHTML = `
+      <input type="text" data-mi="${i}" placeholder="عنوان هزینه" value="${item.title||''}">
+      <input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" data-mi="${i}" data-amt="1" placeholder="مبلغ" value="${item.amount||0}" style="margin-right:6px;">
+      <button type="button" data-rm="${i}" style="border:none;background:none;color:#B33F3F;font-size:16px;font-weight:900;cursor:pointer;padding:0 4px;">×</button>
+    `;
+    miscEl.appendChild(row);
+  });
+  miscEl.querySelectorAll('input[type=text]').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const i = e.target.dataset.mi;
+      data.months[currentMonth].miscExpenses[i].title = e.target.value;
+      saveData();
+    });
+  });
+  miscEl.querySelectorAll('input.num-input').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const i = e.target.dataset.mi;
+      const selStart = e.target.selectionStart, selEnd = e.target.selectionEnd;
+      data.months[currentMonth].miscExpenses[i].amount = numVal(e.target);
+      saveData();
+      renderFund();
+      const again = document.querySelector(`#miscExpenses input.num-input[data-mi="${i}"]`);
+      if(again){
+        skipAutoSelect = true;
+        again.focus();
+        try{ again.setSelectionRange(selStart, selEnd); }catch(e){}
+      }
+    });
+  });
+  miscEl.querySelectorAll('button[data-rm]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      const i = e.target.dataset.rm;
+      data.months[currentMonth].miscExpenses.splice(i,1);
+      saveData();
+      renderFund();
+    });
+  });
+
+  const fundEl = document.getElementById('fundNow');
+  fundEl.textContent = fmt(calc.fundNow);
+  fundEl.className = 'num' + (calc.fundNow < 0 ? ' neg' : '');
+}
+
+function bindBillInputs(){
+  const map = {wnAmount:'wnAmount', wnVolume:'wnVolume', wsAmount:'wsAmount', wsVolume:'wsVolume', gasAmount:'gasAmount'};
+  Object.keys(map).forEach(key=>{
+    document.getElementById(key).addEventListener('input', e=>{
+      data.months[currentMonth][key] = numVal(e.target);
+      saveData();
+      renderTable();
+      renderFund();
+    });
+  });
+  for(let k=0;k<4;k++){
+    document.getElementById('exp'+k).addEventListener('input', e=>{
+      data.months[currentMonth].expenses[k] = numVal(e.target);
+      saveData();
+      renderFund();
+    });
+  }
+  document.getElementById('addMiscBtn').addEventListener('click', ()=>{
+    if(!data.months[currentMonth].miscExpenses) data.months[currentMonth].miscExpenses = [];
+    data.months[currentMonth].miscExpenses.push({title:'', amount:0});
+    saveData();
+    renderFund();
+  });
+  document.getElementById('bulkChargeBtn').addEventListener('click', ()=>{
+    const val = numVal(document.getElementById('bulkChargeInput'));
+    if(!val){
+      alert('یه مبلغ معتبر وارد کن.');
+      return;
+    }
+    if(!confirm(`شارژ ثابت هر ۲۰ واحد در «${MONTHS[currentMonth]}» به مبلغ ${fmt(val)} تومان تغییر می‌کند. ادامه می‌دی؟`)) return;
+    data.months[currentMonth].units.forEach(u=>{
+      u.fixedCharge = val;
+      u.fixedChargeCarried = true;
+    });
+    saveData();
+    renderTable();
+    renderFund();
+    document.getElementById('bulkChargeInput').value = '';
+  });
+  document.getElementById('modeFundBtn').addEventListener('click', ()=>{
+    data.months[currentMonth].waterDiffMode = 'fund';
+    saveData();
+    renderBills(); renderTable(); renderFund();
+  });
+  document.getElementById('modeSplitBtn').addEventListener('click', ()=>{
+    data.months[currentMonth].waterDiffMode = 'split';
+    saveData();
+    renderBills(); renderTable(); renderFund();
+  });
+}
+
+function renderAll(){
+  carryMeterReadings(currentMonth);
+  carryFixedCharges(currentMonth);
+  renderMonthScroller();
+  renderBills();
+  renderTable();
+  renderFund();
+}
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(confirm('اطلاعات ماه «' + MONTHS[currentMonth] + '» پاک شود؟')){
+    data.months[currentMonth] = defaultMonth();
+    saveData();
+    renderAll();
+  }
+});
+document.getElementById('printBtn').addEventListener('click', ()=>{
+  document.getElementById('printTitle').textContent = 'دفتر شارژ ساختمان — ' + MONTHS[currentMonth];
+  window.print();
+});
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'building-charge-data.json';
+  a.click();
+});
+
+function backupFileName(){
+  const now = new Date();
+  const p = n => String(n).padStart(2,'0');
+  return `charge-backup-${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}.json`;
+}
+
+document.getElementById('shareBtn').addEventListener('click', async ()=>{
+  const fileName = backupFileName();
+  const jsonStr = JSON.stringify(data, null, 2);
+  const file = new File([jsonStr], fileName, {type:'application/json'});
+
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{
+      await navigator.share({
+        files:[file],
+        title:'بکاپ دفتر شارژ ساختمان',
+        text:'فایل پشتیبان دفتر شارژ — ' + fileName
+      });
+      return;
+    }catch(err){
+      // user cancelled or share failed — fall through to download
+    }
+  }
+  const blob = new Blob([jsonStr], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fileName;
+  a.click();
+  alert('مرورگر شما اشتراک‌گذاری مستقیم را پشتیبانی نمی‌کند. فایل بکاپ دانلود شد؛ می‌تونی از اپ فایل‌منیجر گوشی، همون فایل رو به ایتا/تلگرام/ایمیل ارسال کنی.');
+});
+
+document.getElementById('importBtn').addEventListener('click', ()=>{
+  document.getElementById('importFile').click();
+});
+document.getElementById('importFile').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const parsed = JSON.parse(reader.result);
+      if(!parsed || !Array.isArray(parsed.months) || parsed.months.length !== 12){
+        alert('این فایل معتبر نیست یا با ساختار دفتر شارژ ساختمان همخوانی ندارد.');
+        return;
+      }
+      if(!confirm('بازیابی از این فایل، تمام اطلاعات فعلی داخل برنامه را پاک و جایگزین می‌کند. ادامه می‌دی؟')) return;
+      data = migrateData(parsed);
+      saveData();
+      currentMonth = 0;
+      renderAll();
+      alert('بازیابی با موفقیت انجام شد.');
+    }catch(err){
+      alert('خواندن فایل با خطا مواجه شد. مطمئن شو فایل درستیه (خروجی همین برنامه).');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById('excelBtn').addEventListener('click', ()=>{
+  if(typeof XLSX === 'undefined'){
+    alert('کتابخانه اکسل هنوز بارگذاری نشده. اگه به اینترنت وصل نیستی، یه بار با اینترنت باز کن تا فعال بشه، بعد آفلاین هم کار می‌کنه.');
+    return;
+  }
+  const wb = XLSX.utils.book_new();
+  const HEAD = ["واحد","نفرات","شارژ ثابت","کنتور قبلی","کنتور فعلی","سهم آب","سهم گاز",
+    "بدهی شارژ قبل","بدهی آب/گاز قبل","قابل‌پرداخت شارژ","قابل‌پرداخت آب/گاز",
+    "پرداخت شارژ","پرداخت آب/گاز","مانده شارژ","مانده آب/گاز","کل بدهی"];
+
+  MONTHS.forEach((month, mi)=>{
+    const calc = computeMonth(mi);
+    const m = data.months[mi];
+    const aoa = [];
+    aoa.push(["دفتر شارژ ساختمان", month]);
+    aoa.push([]);
+    aoa.push(["آب شمالی","مبلغ", m.wnAmount, "حجم", m.wnVolume, "قیمت هر m³", Math.round(calc.wnPrice), "مصرف واحدها", calc.wnConsumption, "اختلاف حجم", Math.round(calc.wnDiffVolume), "مبلغ اختلاف", Math.round(calc.wnDiffAmount)]);
+    aoa.push(["آب جنوبی","مبلغ", m.wsAmount, "حجم", m.wsVolume, "قیمت هر m³", Math.round(calc.wsPrice), "مصرف واحدها", calc.wsConsumption, "اختلاف حجم", Math.round(calc.wsDiffVolume), "مبلغ اختلاف", Math.round(calc.wsDiffAmount)]);
+    aoa.push(["گاز مشترک","مبلغ", m.gasAmount, "جمع نفرات", calc.totalPeople, "سهم هر نفر", Math.round(calc.gasPerPerson)]);
+    aoa.push([]);
+    aoa.push(HEAD);
+    m.units.forEach((u,i)=>{
+      const r = calc.rows[i];
+      aoa.push([u.name, u.people, u.fixedCharge, u.prevMeter, u.currMeter,
+        Math.round(r.waterShare), Math.round(r.gasShare),
+        Math.round(r.prevChargeDebt), Math.round(r.prevUtilityDebt),
+        Math.round(r.chargeDue), Math.round(r.utilityDue),
+        u.paidCharge, u.paidUtility,
+        Math.round(r.newChargeDebt), Math.round(r.newUtilityDebt), Math.round(r.totalDebt)]);
+    });
+    aoa.push(["جمع کل", calc.totalPeople, calc.sums.fixedTotal,"","",
+      Math.round(calc.sums.water), Math.round(calc.sums.gas),
+      Math.round(calc.sums.prevChargeDebt), Math.round(calc.sums.prevUtilityDebt),
+      Math.round(calc.sums.chargeDue), Math.round(calc.sums.utilityDue),
+      calc.sums.paidChargeTotal, calc.sums.paidUtilityTotal,
+      Math.round(calc.sums.newChargeDebt), Math.round(calc.sums.newUtilityDebt), Math.round(calc.sums.totalDebt)]);
+    aoa.push([]);
+    aoa.push(["مانده قبلی صندوق", Math.round(calc.prevFund)]);
+    (m.expenses||[]).forEach((v,idx)=>{
+      const labels = ["هزینه سرویس آسانسور","بیمه ساختمان","هزینه نظافت","برق سه‌فاز (مشترکات)"];
+      aoa.push([labels[idx], v]);
+    });
+    aoa.push(["اختلاف آب شمالی (خودکار، به صندوق اضافه می‌شود)", Math.round(calc.wnDiffFundImpact)]);
+    aoa.push(["اختلاف آب جنوبی (خودکار، به صندوق اضافه می‌شود)", Math.round(calc.wsDiffFundImpact)]);
+    (m.miscExpenses||[]).forEach(x=>{
+      aoa.push([x.title || "هزینه متفرقه", x.amount]);
+    });
+    aoa.push(["جمع دریافتی واقعی شارژ این ماه", Math.round(calc.collected)]);
+    aoa.push(["جمع هزینه‌های صندوق", Math.round(calc.expTotal)]);
+    aoa.push(["موجودی فعلی صندوق", Math.round(calc.fundNow)]);
+    aoa.push(["کل بدهی معوق ساختمان", Math.round(calc.sums.totalDebt)]);
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols'] = Array.from({length:16},()=>({wch:12}));
+    ws['!cols'][0] = {wch:22};
+    XLSX.utils.book_append_sheet(wb, ws, month);
+  });
+
+  XLSX.writeFile(wb, 'charge-ledger.xlsx');
+});
+
+let skipAutoSelect = false;
+document.addEventListener('focusin', e=>{
+  if(e.target.tagName==='INPUT' && e.target.classList.contains('num-input')){
+    if(skipAutoSelect){ skipAutoSelect = false; return; }
+    e.target.select();
+  }
+});
+
+bindBillInputs();
+renderAll();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
