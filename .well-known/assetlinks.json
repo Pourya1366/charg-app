@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.pourya1366.twa",
+        "sha256_cert_fingerprints": ["D8:0B:9B:94:0D:D8:22:88:C2:6C:F5:1B:00:D6:E7:7F:5D:37:1C:3C:1E:B5:C7:E6:DB:0F:13:6E:0B:AE:CA:E4"]
+      }
+    }]
